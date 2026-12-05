@@ -68,7 +68,7 @@ export default function Home() {
   const clientCount = useCounter(500, 3000)
 
   // Live Countdown Target (Apni ekhane target date change korte parben ba admin theke dynamic korte parben)
-  const countdownTarget = "2026-11-05T12:00:00"
+  const countdownTarget = "2026-12-17T12:00:00"
   const { days, hours, minutes, seconds } = useCountdown(countdownTarget)
 
   useEffect(() => {
