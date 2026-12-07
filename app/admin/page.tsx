@@ -210,7 +210,7 @@ export default function FilamentAdminPanel() {
               Invoices
             </Link>
             <Link href="/" target="_blank" className="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl border border-slate-700 transition">
-              Live Website &nearr;
+              Live Website;
             </Link>
             <button onClick={handleLogout} className="text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 px-4 py-2 rounded-xl border border-red-500/20 transition">
               Logout
