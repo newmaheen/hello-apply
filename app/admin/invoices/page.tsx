@@ -132,7 +132,7 @@ export default function AdminInvoicesPage() {
 
   const handleShowQr = async (inv: any) => {
     const baseUrl = getBaseUrl()
-    const verifyUrl = `${baseUrl}/verify-invoice?inv=${encodeURIComponent(inv.invoice_number)}`
+    const verifyUrl = `${baseUrl}/verify-invoices?inv=${encodeURIComponent(inv.invoice_number)}`
     const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 260, margin: 2 })
     setQrModalData({
       invoiceNumber: inv.invoice_number,
@@ -144,7 +144,7 @@ export default function AdminInvoicesPage() {
 
   const handleOpenPdfPreview = async (inv: any) => {
     const baseUrl = getBaseUrl()
-    const verifyUrl = `${baseUrl}/verify-invoice?inv=${encodeURIComponent(inv.invoice_number)}`
+    const verifyUrl = `${baseUrl}/verify-invoices?inv=${encodeURIComponent(inv.invoice_number)}`
     const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 200, margin: 1 })
     setPdfInvoice({
       data: inv,
