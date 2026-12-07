@@ -206,6 +206,9 @@ export default function FilamentAdminPanel() {
             <h1 className="text-base font-bold text-white">Hello Apply <span className="text-emerald-400 font-normal">| Filament Admin</span></h1>
           </div>
           <div className="flex items-center gap-4">
+            <Link href="/admin/invoices" className="text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-xl border border-emerald-500/20 transition">
+              Invoices
+            </Link>
             <Link href="/" target="_blank" className="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl border border-slate-700 transition">
               Live Website &nearr;
             </Link>
