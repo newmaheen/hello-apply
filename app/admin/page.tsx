@@ -203,7 +203,7 @@ export default function FilamentAdminPanel() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-            <h1 className="text-base font-bold text-white">Hello Apply <span className="text-emerald-400 font-normal">| Filament Admin</span></h1>
+            <h1 className="text-base font-bold text-white">Hello Apply <span className="text-emerald-400 font-normal">| Admin Panel</span></h1>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/admin/invoices" className="text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 px-4 py-2 rounded-xl border border-emerald-500/20 transition">
