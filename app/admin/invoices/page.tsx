@@ -17,7 +17,7 @@ export default function AdminInvoicesPage() {
   const [serviceTitle, setServiceTitle] = useState('')
   const [amount, setAmount] = useState('')
   const [paidAmount, setPaidAmount] = useState('')
-  const [issuedAt, setIssuedAt] = useState(() => new Date().toISOString().split('T')[0])
+  const [issuedAt, setIssuedAt] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState<'success' | 'error' | ''>('')
@@ -60,19 +60,20 @@ export default function AdminInvoicesPage() {
     return `HA-${new Date().getFullYear()}-${randomPart}`
   }
 
-  useEffect(() => {
-    setInvoiceNumber(generateDefaultInvoiceNo())
-    async function verifyAuth() {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        router.push('/admin/login')
-      } else {
-        setCheckingAuth(false)
-        fetchInvoices()
-      }
+ useEffect(() => {
+  setIssuedAt(new Date().toISOString().split('T')[0])
+  setInvoiceNumber(generateDefaultInvoiceNo())
+  async function verifyAuth() {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) {
+      router.push('/admin/login')
+    } else {
+      setCheckingAuth(false)
+      fetchInvoices()
     }
-    verifyAuth()
-  }, [router])
+  }
+  verifyAuth()
+}, [router])
 
   const fetchInvoices = async () => {
     setLoading(true)
