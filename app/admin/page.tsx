@@ -44,11 +44,26 @@ export default function FilamentAdminPanel() {
     const { data, error } = await supabase
       .from('visa_successes')
       .select('*')
-      .order('created_at', { ascending: false })
 
     if (!error && data) {
-      setItems(data)
-      setFilteredItems(data)
+      const sorted = [...data].sort((a, b) => {
+        const dateA = a.issue_date
+          ? new Date(a.issue_date).getTime()
+          : a.created_at
+          ? new Date(a.created_at).getTime()
+          : 0
+        const dateB = b.issue_date
+          ? new Date(b.issue_date).getTime()
+          : b.created_at
+          ? new Date(b.created_at).getTime()
+          : 0
+
+        if (dateB !== dateA) return dateB - dateA
+        return Number(b.id || 0) - Number(a.id || 0)
+      })
+
+      setItems(sorted)
+      setFilteredItems(sorted)
     }
     setLoading(false)
   }

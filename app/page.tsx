@@ -82,16 +82,34 @@ export default function Home() {
         .from('visa_successes')
         .select('*')
         .eq('category', 'visa')
-        .order('created_at', { ascending: false })
 
       const { data: postData } = await supabase
         .from('visa_successes')
         .select('*')
         .eq('category', 'post')
-        .order('created_at', { ascending: false })
 
-      setVisas(visaData || [])
-      setPosts(postData || [])
+      const sortByIssueDateLatestFirst = (items: any[]) =>
+        [...items].sort((a, b) => {
+          const dateA = a.issue_date
+            ? new Date(a.issue_date).getTime()
+            : a.created_at
+            ? new Date(a.created_at).getTime()
+            : 0
+          const dateB = b.issue_date
+            ? new Date(b.issue_date).getTime()
+            : b.created_at
+            ? new Date(b.created_at).getTime()
+            : 0
+
+          // নতুন issue_date সবার আগে আসবে
+          if (dateB !== dateA) return dateB - dateA
+
+          // একই তারিখের একাধিক এন্ট্রি হলে নতুন id আগে আসবে
+          return Number(b.id || 0) - Number(a.id || 0)
+        })
+
+      setVisas(sortByIssueDateLatestFirst(visaData || []))
+      setPosts(sortByIssueDateLatestFirst(postData || []))
       setLoading(false)
     }
 
