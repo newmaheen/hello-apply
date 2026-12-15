@@ -113,7 +113,7 @@ export default function AdminInvoicesPage() {
 
       if (error) throw error
 
-      setMessage(`ইনভয়েস (${cleanInv}) সফলভাবে সেভ হয়েছে! Due: ৳${dueNum.toLocaleString()}`)
+      setMessage(`Invoice (${cleanInv}) Saved Successfully! Due: ৳${dueNum.toLocaleString()}`)
       setMessageType('success')
       setClientName('')
       setClientPhone('')
@@ -234,7 +234,7 @@ export default function AdminInvoicesPage() {
         <div className="bg-slate-900 border border-slate-800 p-6 sm:p-8 rounded-3xl shadow-xl">
           <h2 className="text-lg font-bold text-white mb-1">Create New Invoice</h2>
           <p className="text-xs text-slate-400 mb-6">
-            Total এবং Paid টাকা লিখলে Due অটোমেটিক হিসাব হয়ে ইনভয়েস ও PDF-এ দেখাবে।
+            Entering Total and Paid amounts auto-calculates the Due amount and displays it on the invoice and PDF.
           </p>
 
           <form onSubmit={handleCreateInvoice} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
