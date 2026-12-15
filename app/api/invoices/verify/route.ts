@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
 
     if (!invoiceNumber || !phone) {
       return NextResponse.json(
-        { valid: false, message: 'ইনভয়েস নম্বর এবং ফোন নম্বর দিন।' },
+        { valid: false, message: 'Please provide both invoice number and phone number.' },
         { status: 400 }
       )
     }
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     if (error || !data) {
       return NextResponse.json(
-        { valid: false, message: 'এই ইনভয়েস নম্বরটি পাওয়া যায়নি। ইনভয়েসটি বৈধ নয়।' },
+        { valid: false, message: 'This invoice number could not be found. The invoice is not valid.' },
         { status: 404 }
       )
     }
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     const dbPhoneNorm = normalizePhone(data.client_phone || '')
     if (!dbPhoneNorm || dbPhoneNorm !== inputPhoneNorm) {
       return NextResponse.json(
-        { valid: false, message: 'ফোন নম্বর ইনভয়েসের রেকর্ডের সাথে মেলেনি।' },
+        { valid: false, message: 'Phone number does not match the invoice record.' },
         { status: 401 }
       )
     }
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       valid: true,
-      message: 'ইনভয়েসটি জেনুইন এবং যাচাইকৃত।',
+      message: 'This invoice is genuine and verified.',
       invoice: {
         invoiceNumber: data.invoice_number,
         clientName: data.client_name,
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
     })
   } catch {
     return NextResponse.json(
-      { valid: false, message: 'যাচাই করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।' },
+      { valid: false, message: 'An error occurred while verifying the invoice. Please try again.' },
       { status: 500 }
     )
   }
