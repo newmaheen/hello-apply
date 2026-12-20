@@ -46,7 +46,7 @@ function VerifyInvoiceContent() {
     } catch {
       setResult({
         valid: false,
-        message: 'সার্ভারের সাথে সংযোগ করা যায়নি।',
+        message: 'An error occurred while connecting to the server. Please try again.',
       })
     } finally {
       setLoading(false)
@@ -63,7 +63,7 @@ function VerifyInvoiceContent() {
             </span>
             <h1 className="text-xl font-bold text-white">Verify Your Invoice</h1>
             <p className="text-xs text-slate-400 mt-1">
-              ইনভয়েসের সত্যতা যাচাই করতে Invoice Number এবং Phone Number দিন।
+              To verify the authenticity of your invoice, please provide your Phone Number.
             </p>
           </div>
 
