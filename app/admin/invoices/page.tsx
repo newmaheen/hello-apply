@@ -145,7 +145,7 @@ export default function AdminInvoicesPage() {
   const handleOpenPdfPreview = async (inv: any) => {
     const baseUrl = getBaseUrl()
     const verifyUrl = `${baseUrl}/verify-invoices?inv=${encodeURIComponent(inv.invoice_number)}`
-    const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 320, margin: 1 })
+    const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 600, margin: 1 })
     setPdfInvoice({
       data: inv,
       qrDataUrl,
@@ -193,6 +193,25 @@ export default function AdminInvoicesPage() {
             box-shadow: none !important;
             border: none !important;
             padding: 20px !important;
+          }
+          #printable-invoice-area .print-qr-row {
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+          }
+          #printable-invoice-area .print-qr-box {
+            width: 3in !important;
+            height: 3in !important;
+            margin: 12px auto 0 !important;
+            padding: 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          #printable-invoice-area .print-qr-img {
+            width: 100% !important;
+            height: 100% !important;
           }
           .no-print {
             display: none !important;
@@ -605,8 +624,8 @@ export default function AdminInvoicesPage() {
                 </div>
               </div>
 
-              {/* Footer with Large QR Verification */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-5 border-t border-slate-200">
+              {/* Footer with QR Verification (3x3 centered only in downloaded/printed PDF) */}
+              <div className="print-qr-row flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-5 border-t border-slate-200">
                 <div className="flex-1 space-y-1.5">
                   <p className="text-xs font-black uppercase tracking-wider text-[#18392B]">
                     Verify Invoice Authenticity
@@ -619,11 +638,11 @@ export default function AdminInvoicesPage() {
                   </p>
                   <p className="text-[11px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
                 </div>
-                <div className="text-center shrink-0 bg-white border-2 border-slate-200 p-2 rounded-2xl">
+                <div className="print-qr-box text-center shrink-0 bg-white border-2 border-slate-200 p-2 rounded-2xl">
                   <img
                     src={pdfInvoice.qrDataUrl}
                     alt="Verification QR"
-                    className="w-32 h-32 object-contain"
+                    className="print-qr-img w-32 h-32 object-contain"
                   />
                 </div>
               </div>
