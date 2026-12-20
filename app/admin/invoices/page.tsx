@@ -145,7 +145,7 @@ export default function AdminInvoicesPage() {
   const handleOpenPdfPreview = async (inv: any) => {
     const baseUrl = getBaseUrl()
     const verifyUrl = `${baseUrl}/verify-invoices?inv=${encodeURIComponent(inv.invoice_number)}`
-    const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 200, margin: 1 })
+    const qrDataUrl = await QRCode.toDataURL(verifyUrl, { width: 320, margin: 1 })
     setPdfInvoice({
       data: inv,
       qrDataUrl,
@@ -605,22 +605,34 @@ export default function AdminInvoicesPage() {
                 </div>
               </div>
 
-              {/* Footer with QR Verification */}
-              <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200">
-                <div className="text-[11px] text-slate-500 max-w-sm space-y-1">
-                  <p className="font-bold text-[#18392B]">Verify Invoice Authenticity</p>
-                  <p>
-                    QR কোডটি স্ক্যান করে আপনার ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে এই ইনভয়েসের সত্যতা ও বকেয়া যাচাই করুন।
+              {/* Footer with Large QR Verification */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-5 border-t border-slate-200">
+                <div className="flex-1 space-y-1.5">
+                  <p className="text-xs font-black uppercase tracking-wider text-[#18392B]">
+                    Verify Invoice Authenticity
                   </p>
-                  <p className="text-[10px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
+                  <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                    QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে বকেয়া এবং স্ট্যাটাস যাচাই করা যাবে।
+                  </p>
+                  <p className="text-[11px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
                 </div>
-                <div className="text-center shrink-0">
+                <div className="text-center shrink-0 bg-white border-2 border-slate-200 p-2 rounded-2xl">
                   <img
                     src={pdfInvoice.qrDataUrl}
                     alt="Verification QR"
-                    className="w-24 h-24 border border-slate-200 p-1 rounded-xl"
+                    className="w-32 h-32 object-contain"
                   />
                 </div>
+              </div>
+
+              {/* System-Generated Footer */}
+              <div className="pt-3 border-t border-dashed border-slate-300 text-center">
+                <p className="text-[11px] font-semibold text-slate-600">
+                  System-generated invoice; no signature required.
+                </p>
               </div>
             </div>
           </div>
