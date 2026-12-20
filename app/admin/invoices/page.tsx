@@ -475,208 +475,151 @@ export default function AdminInvoicesPage() {
 
       {/* Printable Invoice PDF Modal */}
       {pdfInvoice && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="bg-white text-slate-900 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden border border-slate-200">
-            {/* Action Bar (hidden when printing) */}
-            <div className="no-print bg-[#18392B] text-white px-6 py-3.5 flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wide text-emerald-50">
-                Invoice Preview &middot; {pdfInvoice.data.invoice_number}
+        <div className="fixed inset-0 bg-black/80 flex items-start justify-center p-4 pt-6 pb-10 z-50 overflow-y-auto">
+          <div className="bg-white text-slate-900 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200">
+            {/* Always-Visible Sticky Action Bar (hidden when printing) */}
+            <div className="no-print sticky top-0 z-10 bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-700">
+              <span className="text-xs font-semibold text-slate-200 truncate">
+                Invoice Preview ({pdfInvoice.data.invoice_number})
               </span>
-              <div className="flex gap-2">
+              <div className="flex gap-2 shrink-0">
                 <button
                   onClick={() => window.print()}
-                  className="bg-white text-[#18392B] hover:bg-emerald-50 text-xs font-bold px-4 py-2 rounded-lg transition"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition"
                 >
                   Download / Print PDF
                 </button>
                 <button
                   onClick={() => setPdfInvoice(null)}
-                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-2 rounded-lg transition"
+                  className="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold px-3 py-2 rounded-lg transition"
                 >
                   Close
                 </button>
               </div>
             </div>
 
-            {/* Printable A4 Invoice Body */}
-            <div id="printable-invoice-area" className="bg-[#FAFBF9] text-slate-900">
-              {/* Top Bottle-Green Banner */}
-              <div className="bg-[#18392B] text-white px-8 py-7 flex flex-wrap items-start justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="bg-white p-2 rounded-xl shadow-sm shrink-0">
-                    <img
-                      src="/hello-apply.png"
-                      alt="Hello Apply"
-                      className="w-11 h-11 object-contain"
-                    />
-                  </div>
+            {/* Printable Invoice Body */}
+            <div id="printable-invoice-area" className="p-6 sm:p-8 space-y-5 bg-white text-slate-900">
+              {/* Header */}
+              <div className="flex justify-between items-start border-b-2 border-[#18392B] pb-5">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/hello-apply.png"
+                    alt="Hello Apply"
+                    className="w-10 h-10 object-contain rounded-lg border border-slate-200 p-1"
+                  />
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-200/90">
-                      Official Service Invoice
-                    </p>
-                    <h2 className="text-2xl font-black tracking-tight text-white mt-0.5">
+                    <h2 className="text-2xl font-black tracking-tight text-[#18392B]">
                       HELLO APPLY
                     </h2>
-                    <p className="text-xs text-emerald-100/80 mt-0.5">
-                      Application &amp; Documentation Desk
-                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">Official Service Invoice</p>
                   </div>
                 </div>
-
-                <div className="text-left sm:text-right">
+                <div className="text-right">
                   <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
+                    className={`inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase ${
                       pdfInvoice.data.status === 'paid'
-                        ? 'bg-emerald-400 text-[#18392B]'
+                        ? 'bg-emerald-100 text-emerald-800'
                         : pdfInvoice.data.status === 'partial'
-                        ? 'bg-sky-200 text-slate-900'
-                        : 'bg-amber-300 text-slate-950'
+                        ? 'bg-sky-100 text-sky-800'
+                        : 'bg-amber-100 text-amber-800'
                     }`}
                   >
                     {pdfInvoice.data.status === 'paid'
-                      ? 'Paid in Full'
+                      ? 'PAID'
                       : pdfInvoice.data.status === 'partial'
-                      ? 'Partially Paid'
-                      : 'Due / Unpaid'}
+                      ? 'PARTIALLY PAID'
+                      : 'UNPAID / DUE'}
                   </span>
-                  <p className="text-base font-extrabold text-white mt-2.5">
-                    #{pdfInvoice.data.invoice_number}
+                  <p className="text-sm font-bold text-slate-900 mt-2">
+                    Invoice #{pdfInvoice.data.invoice_number}
                   </p>
-                  <p className="text-xs text-emerald-100/80">
-                    Issued: {pdfInvoice.data.issued_at}
+                  <p className="text-xs text-slate-500">Issue Date: {pdfInvoice.data.issued_at}</p>
+                </div>
+              </div>
+
+              {/* Big Product / Service Card */}
+              <div className="bg-slate-50 border-2 border-[#18392B]/20 rounded-2xl p-5">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#18392B]">
+                  Service / Product
+                </p>
+                <p className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                  {pdfInvoice.data.service_title}
+                </p>
+              </div>
+
+              {/* Big Money Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Total Amount
+                  </p>
+                  <p className="text-2xl font-black text-slate-900 mt-1">
+                    ৳{Number(pdfInvoice.data.amount || 0).toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    Paid Amount
+                  </p>
+                  <p className="text-2xl font-black text-emerald-800 mt-1">
+                    ৳{Number(pdfInvoice.data.paid_amount || 0).toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="bg-[#18392B] text-white border-2 border-[#18392B] rounded-2xl p-4 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                    Due Amount
+                  </p>
+                  <p className="text-2xl font-black text-amber-300 mt-1">
+                    ৳{Number(
+                      pdfInvoice.data.due_amount ??
+                        Math.max(
+                          0,
+                          (Number(pdfInvoice.data.amount) || 0) -
+                            (Number(pdfInvoice.data.paid_amount) || 0)
+                        )
+                    ).toLocaleString()}
                   </p>
                 </div>
               </div>
 
-              <div className="p-8 space-y-6">
-                {/* Prominent KPI Summary Strip */}
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="bg-white border border-slate-200 rounded-xl p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Total Amount
-                    </p>
-                    <p className="text-lg font-extrabold text-slate-900 mt-1">
-                      ৳{Number(pdfInvoice.data.amount || 0).toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="bg-white border border-slate-200 rounded-xl p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Paid Amount
-                    </p>
-                    <p className="text-lg font-extrabold text-[#18392B] mt-1">
-                      ৳{Number(pdfInvoice.data.paid_amount || 0).toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="bg-[#18392B] text-white rounded-xl p-4 border-l-4 border-amber-400">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
-                      Due Balance
-                    </p>
-                    <p className="text-xl font-black text-amber-300 mt-1">
-                      ৳{Number(
-                        pdfInvoice.data.due_amount ??
-                          Math.max(
-                            0,
-                            (Number(pdfInvoice.data.amount) || 0) -
-                              (Number(pdfInvoice.data.paid_amount) || 0)
-                          )
-                      ).toLocaleString()}
-                    </p>
-                  </div>
+              {/* Billed To Card */}
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap justify-between gap-3 text-xs">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Billed To
+                  </p>
+                  <p className="text-base font-extrabold text-slate-900">
+                    {pdfInvoice.data.client_name}
+                  </p>
                 </div>
-
-                {/* Billed To & Reference Meta */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="bg-white p-4 rounded-xl border border-slate-200">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#18392B] mb-1.5">
-                      Billed To
-                    </p>
-                    <p className="text-sm font-extrabold text-slate-900">
-                      {pdfInvoice.data.client_name}
-                    </p>
-                    <p className="text-slate-600 mt-1">
-                      Phone: <span className="font-semibold text-slate-800">{pdfInvoice.data.client_phone}</span>
-                    </p>
-                  </div>
-                  <div className="bg-white p-4 rounded-xl border border-slate-200 sm:text-right">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#18392B] mb-1.5">
-                      Invoice Reference
-                    </p>
-                    <p className="text-xs text-slate-700">
-                      Invoice No:{' '}
-                      <span className="font-bold text-slate-900">
-                        {pdfInvoice.data.invoice_number}
-                      </span>
-                    </p>
-                    <p className="text-xs text-slate-700 mt-1">
-                      Issue Date:{' '}
-                      <span className="font-bold text-slate-900">
-                        {pdfInvoice.data.issued_at}
-                      </span>
-                    </p>
-                  </div>
+                <div className="sm:text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Phone Number
+                  </p>
+                  <p className="text-sm font-bold text-slate-800">
+                    {pdfInvoice.data.client_phone}
+                  </p>
                 </div>
+              </div>
 
-                {/* Service Item Table */}
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-[#18392B]/5 text-[#18392B] uppercase text-[10px] tracking-wider border-b border-slate-200">
-                        <th className="py-3.5 px-4 font-extrabold">Description / Service</th>
-                        <th className="py-3.5 px-4 font-extrabold text-right">Amount (BDT)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      <tr>
-                        <td className="py-4 px-4 font-semibold text-slate-900">
-                          {pdfInvoice.data.service_title}
-                        </td>
-                        <td className="py-4 px-4 text-right font-bold text-slate-900">
-                          ৳{Number(pdfInvoice.data.amount || 0).toLocaleString()}
-                        </td>
-                      </tr>
-                      <tr className="bg-slate-50/70">
-                        <td className="py-3 px-4 text-slate-600 font-medium">Paid to Date</td>
-                        <td className="py-3 px-4 text-right font-bold text-[#18392B]">
-                          -৳{Number(pdfInvoice.data.paid_amount || 0).toLocaleString()}
-                        </td>
-                      </tr>
-                      <tr className="bg-[#18392B]/5">
-                        <td className="py-3.5 px-4 font-extrabold text-[#18392B] uppercase tracking-wide">
-                          Remaining Due
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-black text-sm text-amber-700">
-                          ৳{Number(
-                            pdfInvoice.data.due_amount ??
-                              Math.max(
-                                0,
-                                (Number(pdfInvoice.data.amount) || 0) -
-                                  (Number(pdfInvoice.data.paid_amount) || 0)
-                              )
-                          ).toLocaleString()}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+              {/* Footer with QR Verification */}
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                <div className="text-[11px] text-slate-500 max-w-sm space-y-1">
+                  <p className="font-bold text-[#18392B]">Verify Invoice Authenticity</p>
+                  <p>
+                    QR কোডটি স্ক্যান করে আপনার ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে এই ইনভয়েসের সত্যতা ও বকেয়া যাচাই করুন।
+                  </p>
+                  <p className="text-[10px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
                 </div>
-
-                {/* Footer with QR Verification */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-5 border-t border-slate-200">
-                  <div className="text-[11px] text-slate-600 max-w-md space-y-1">
-                    <p className="font-extrabold text-[#18392B] uppercase tracking-wider text-[10px]">
-                      Verify Invoice Authenticity
-                    </p>
-                    <p>
-                      QR কোডটি স্ক্যান করে আপনার ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে এই ইনভয়েসের সত্যতা ও বকেয়া যাচাই করুন।
-                    </p>
-                    <p className="text-[10px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
-                  </div>
-                  <div className="bg-white border border-slate-200 p-2 rounded-xl shrink-0">
-                    <img
-                      src={pdfInvoice.qrDataUrl}
-                      alt="Verification QR"
-                      className="w-24 h-24 object-contain"
-                    />
-                  </div>
+                <div className="text-center shrink-0">
+                  <img
+                    src={pdfInvoice.qrDataUrl}
+                    alt="Verification QR"
+                    className="w-24 h-24 border border-slate-200 p-1 rounded-xl"
+                  />
                 </div>
               </div>
             </div>
