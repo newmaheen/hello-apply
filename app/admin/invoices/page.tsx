@@ -194,6 +194,18 @@ export default function AdminInvoicesPage() {
             border: none !important;
             padding: 20px !important;
           }
+          #printable-invoice-area .print-logo-box {
+            width: 2.2in !important;
+            height: 2.2in !important;
+            padding: 8px !important;
+          }
+          #printable-invoice-area .print-logo-img {
+            width: 100% !important;
+            height: 100% !important;
+          }
+          #printable-invoice-area .invoice-watermark {
+            opacity: 0.07 !important;
+          }
           #printable-invoice-area .print-qr-row {
             flex-direction: column !important;
             align-items: center !important;
@@ -518,140 +530,163 @@ export default function AdminInvoicesPage() {
             </div>
 
             {/* Printable Invoice Body */}
-            <div id="printable-invoice-area" className="p-6 sm:p-8 space-y-5 bg-white text-slate-900">
-              {/* Header */}
-              <div className="flex justify-between items-start border-b-2 border-[#18392B] pb-5">
-                <div className="flex items-center gap-3">
-                  <img
-                    src="/hello-apply.png"
-                    alt="Hello Apply"
-                    className="w-10 h-10 object-contain rounded-lg border border-slate-200 p-1"
-                  />
-                  <div>
-                    <h2 className="text-2xl font-black tracking-tight text-[#18392B]">
-                      HELLO APPLY
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">Official Service Invoice</p>
+            <div
+              id="printable-invoice-area"
+              className="relative overflow-hidden p-6 sm:p-8 bg-white text-slate-900"
+            >
+              {/* Large Hello Apply Logo + Text Watermark */}
+              <div className="invoice-watermark pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center opacity-[0.06] z-0 -rotate-12">
+                <img
+                  src="/hello-apply.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-72 h-72 object-contain"
+                />
+                <p className="text-5xl sm:text-6xl font-black tracking-[0.18em] text-[#18392B] mt-2 uppercase">
+                  HELLO APPLY
+                </p>
+              </div>
+
+              {/* Foreground Invoice Content */}
+              <div className="relative z-10 space-y-5">
+                {/* Header */}
+                <div className="flex justify-between items-start gap-4 border-b-2 border-[#18392B] pb-5">
+                  <div className="flex items-center gap-4">
+                    <div className="print-logo-box bg-white rounded-2xl border border-slate-200 p-2 shrink-0">
+                      <img
+                        src="/hello-apply.png"
+                        alt="Hello Apply"
+                        className="print-logo-img w-16 h-16 object-contain"
+                      />
+                    </div>
+                    <div>
+                      <h2 className="text-3xl font-black tracking-tight text-[#18392B]">
+                        HELLO APPLY
+                      </h2>
+                      <p className="text-xs font-semibold text-slate-500 mt-1">
+                        Official Service Invoice
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span
+                      className={`inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase ${
+                        pdfInvoice.data.status === 'paid'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : pdfInvoice.data.status === 'partial'
+                          ? 'bg-sky-100 text-sky-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {pdfInvoice.data.status === 'paid'
+                        ? 'PAID'
+                        : pdfInvoice.data.status === 'partial'
+                        ? 'PARTIALLY PAID'
+                        : 'UNPAID / DUE'}
+                    </span>
+                    <p className="text-sm font-bold text-slate-900 mt-2">
+                      Invoice #{pdfInvoice.data.invoice_number}
+                    </p>
+                    <p className="text-xs text-slate-500">Issue Date: {pdfInvoice.data.issued_at}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span
-                    className={`inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase ${
-                      pdfInvoice.data.status === 'paid'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : pdfInvoice.data.status === 'partial'
-                        ? 'bg-sky-100 text-sky-800'
-                        : 'bg-amber-100 text-amber-800'
-                    }`}
-                  >
-                    {pdfInvoice.data.status === 'paid'
-                      ? 'PAID'
-                      : pdfInvoice.data.status === 'partial'
-                      ? 'PARTIALLY PAID'
-                      : 'UNPAID / DUE'}
-                  </span>
-                  <p className="text-sm font-bold text-slate-900 mt-2">
-                    Invoice #{pdfInvoice.data.invoice_number}
-                  </p>
-                  <p className="text-xs text-slate-500">Issue Date: {pdfInvoice.data.issued_at}</p>
-                </div>
-              </div>
 
-              {/* Big Product / Service Card */}
-              <div className="bg-slate-50 border-2 border-[#18392B]/20 rounded-2xl p-5">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#18392B]">
-                  Service / Product
-                </p>
-                <p className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-                  {pdfInvoice.data.service_title}
-                </p>
-              </div>
-
-              {/* Big Money Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Total Amount
+                {/* Big Product / Service Card */}
+                <div className="bg-slate-50/90 border-2 border-[#18392B]/20 rounded-2xl p-5">
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-[#18392B]">
+                    Service / Product
                   </p>
-                  <p className="text-2xl font-black text-slate-900 mt-1">
-                    ৳{Number(pdfInvoice.data.amount || 0).toLocaleString()}
+                  <p className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                    {pdfInvoice.data.service_title}
                   </p>
                 </div>
 
-                <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                    Paid Amount
-                  </p>
-                  <p className="text-2xl font-black text-emerald-800 mt-1">
-                    ৳{Number(pdfInvoice.data.paid_amount || 0).toLocaleString()}
-                  </p>
+                {/* Big Money Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="bg-white/95 border-2 border-slate-200 rounded-2xl p-4 text-center">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Total Amount
+                    </p>
+                    <p className="text-2xl font-black text-slate-900 mt-1">
+                      ৳{Number(pdfInvoice.data.amount || 0).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="bg-emerald-50/95 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                      Paid Amount
+                    </p>
+                    <p className="text-2xl font-black text-emerald-800 mt-1">
+                      ৳{Number(pdfInvoice.data.paid_amount || 0).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="bg-[#18392B] text-white border-2 border-[#18392B] rounded-2xl p-4 text-center">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                      Due Amount
+                    </p>
+                    <p className="text-2xl font-black text-amber-300 mt-1">
+                      ৳{Number(
+                        pdfInvoice.data.due_amount ??
+                          Math.max(
+                            0,
+                            (Number(pdfInvoice.data.amount) || 0) -
+                              (Number(pdfInvoice.data.paid_amount) || 0)
+                          )
+                      ).toLocaleString()}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="bg-[#18392B] text-white border-2 border-[#18392B] rounded-2xl p-4 text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
-                    Due Amount
-                  </p>
-                  <p className="text-2xl font-black text-amber-300 mt-1">
-                    ৳{Number(
-                      pdfInvoice.data.due_amount ??
-                        Math.max(
-                          0,
-                          (Number(pdfInvoice.data.amount) || 0) -
-                            (Number(pdfInvoice.data.paid_amount) || 0)
-                        )
-                    ).toLocaleString()}
-                  </p>
+                {/* Billed To Card */}
+                <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 flex flex-wrap justify-between gap-3 text-xs">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Billed To
+                    </p>
+                    <p className="text-base font-extrabold text-slate-900">
+                      {pdfInvoice.data.client_name}
+                    </p>
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Phone Number
+                    </p>
+                    <p className="text-sm font-bold text-slate-800">
+                      {pdfInvoice.data.client_phone}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Billed To Card */}
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap justify-between gap-3 text-xs">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                    Billed To
-                  </p>
-                  <p className="text-base font-extrabold text-slate-900">
-                    {pdfInvoice.data.client_name}
-                  </p>
+                {/* Footer with QR Verification (3x3 centered only in downloaded/printed PDF) */}
+                <div className="print-qr-row flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-5 border-t border-slate-200">
+                  <div className="flex-1 space-y-1.5">
+                    <p className="text-xs font-black uppercase tracking-wider text-[#18392B]">
+                      Verify Invoice Authenticity
+                    </p>
+                    <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                      QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে বকেয়া এবং স্ট্যাটাস যাচাই করা যাবে।
+                    </p>
+                    <p className="text-[11px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
+                  </div>
+                  <div className="print-qr-box text-center shrink-0 bg-white border-2 border-slate-200 p-2 rounded-2xl">
+                    <img
+                      src={pdfInvoice.qrDataUrl}
+                      alt="Verification QR"
+                      className="print-qr-img w-32 h-32 object-contain"
+                    />
+                  </div>
                 </div>
-                <div className="sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                    Phone Number
-                  </p>
-                  <p className="text-sm font-bold text-slate-800">
-                    {pdfInvoice.data.client_phone}
-                  </p>
-                </div>
-              </div>
 
-              {/* Footer with QR Verification (3x3 centered only in downloaded/printed PDF) */}
-              <div className="print-qr-row flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-5 border-t border-slate-200">
-                <div className="flex-1 space-y-1.5">
-                  <p className="text-xs font-black uppercase tracking-wider text-[#18392B]">
-                    Verify Invoice Authenticity
+                {/* System-Generated Footer */}
+                <div className="pt-3 border-t border-dashed border-slate-300 text-center">
+                  <p className="text-[11px] font-semibold text-slate-600">
+                    System-generated invoice; no signature required.
                   </p>
-                  <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-                    QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে বকেয়া এবং স্ট্যাটাস যাচাই করা যাবে।
-                  </p>
-                  <p className="text-[11px] text-slate-400 break-all">{pdfInvoice.verifyUrl}</p>
                 </div>
-                <div className="print-qr-box text-center shrink-0 bg-white border-2 border-slate-200 p-2 rounded-2xl">
-                  <img
-                    src={pdfInvoice.qrDataUrl}
-                    alt="Verification QR"
-                    className="print-qr-img w-32 h-32 object-contain"
-                  />
-                </div>
-              </div>
-
-              {/* System-Generated Footer */}
-              <div className="pt-3 border-t border-dashed border-slate-300 text-center">
-                <p className="text-[11px] font-semibold text-slate-600">
-                  System-generated invoice; no signature required.
-                </p>
               </div>
             </div>
           </div>
