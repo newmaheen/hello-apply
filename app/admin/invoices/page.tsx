@@ -171,17 +171,18 @@ export default function AdminInvoicesPage() {
     maxWidth: number,
     startSize: number,
     minSize: number,
-    fontFamily: string
+    fontFamily: string,
+    weight = '700'
   ) => {
     let size = startSize
-    ctx.font = `400 ${size}px ${fontFamily}`
+    ctx.font = `${weight} ${size}px ${fontFamily}`
     while (size > minSize && ctx.measureText(text).width > maxWidth) {
       size -= 1
-      ctx.font = `400 ${size}px ${fontFamily}`
+      ctx.font = `${weight} ${size}px ${fontFamily}`
     }
     ctx.save()
     ctx.beginPath()
-    ctx.rect(x, y - size - 6, maxWidth, size + 18)
+    ctx.rect(x - 2, y - size - 6, maxWidth + 4, size + 18)
     ctx.clip()
     ctx.fillText(text, x, y)
     ctx.restore()
@@ -197,8 +198,16 @@ export default function AdminInvoicesPage() {
       const paid = Number(inv.paid_amount || 0)
       const due = Number(inv.due_amount ?? Math.max(0, total - paid))
 
-      const enFont = 'var(--font-geist-sans), system-ui, sans-serif'
-      const bnFont = 'var(--font-tiro-bangla), "Tiro Bangla", sans-serif'
+      if (typeof document !== 'undefined' && 'fonts' in document) {
+        await Promise.allSettled([
+          document.fonts.load('400 24px "Tiro Bangla"'),
+          document.fonts.load('900 44px "Geist"'),
+        ])
+        await document.fonts.ready
+      }
+
+      const enFont = '"Geist", system-ui, -apple-system, sans-serif'
+      const bnFont = '"Tiro Bangla", "Noto Sans Bengali", sans-serif'
 
       const width = 900
       const height = 1220
@@ -251,7 +260,6 @@ export default function AdminInvoicesPage() {
       ctx.font = `600 20px ${enFont}`
       ctx.fillText('Official Service Invoice', 188, 134)
 
-      // Status pill + Invoice meta
       const statusText =
         inv.status === 'paid'
           ? 'PAID'
@@ -300,8 +308,17 @@ export default function AdminInvoicesPage() {
       ctx.fillText('SERVICE / PRODUCT', 80, 270)
 
       ctx.fillStyle = '#0f172a'
-      ctx.font = `900 36px ${enFont}`
-      ctx.fillText(String(inv.service_title || ''), 80, 330)
+      drawFittingSingleLine(
+        ctx,
+        String(inv.service_title || ''),
+        80,
+        330,
+        width - 160,
+        36,
+        24,
+        enFont,
+        '900'
+      )
 
       // 3 Money cards
       const cardGap = 24
@@ -386,8 +403,8 @@ export default function AdminInvoicesPage() {
       ctx.lineTo(width - 48, 768)
       ctx.stroke()
 
-      // Verification text + QR (single line, never overlaps QR)
-      const textMaxW = width - 332
+      // Left verification text (strictly before QR box at x = width - 252)
+      const textMaxW = width - 324
       ctx.fillStyle = '#18392B'
       ctx.font = `800 18px ${enFont}`
       ctx.textAlign = 'left'
@@ -402,7 +419,8 @@ export default function AdminInvoicesPage() {
         textMaxW,
         24,
         15,
-        bnFont
+        bnFont,
+        '400'
       )
 
       ctx.fillStyle = '#64748b'
@@ -414,7 +432,8 @@ export default function AdminInvoicesPage() {
         textMaxW,
         18,
         12,
-        bnFont
+        bnFont,
+        '400'
       )
 
       ctx.fillStyle = '#94a3b8'
@@ -426,7 +445,8 @@ export default function AdminInvoicesPage() {
         textMaxW,
         15,
         12,
-        enFont
+        enFont,
+        '500'
       )
 
       if (qrImg) {
