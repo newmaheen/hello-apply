@@ -155,64 +155,261 @@ export default function AdminInvoicesPage() {
     })
   }
 
-  const handleDownloadImage = async () => {
-    const area = document.getElementById('printable-invoice-area')
-    if (!area || !pdfInvoice) return
-
-    setDownloadingImage(true)
-    try {
-      const rect = area.getBoundingClientRect()
-      const width = Math.ceil(rect.width)
-      const height = Math.ceil(rect.height)
-
-      const clone = area.cloneNode(true) as HTMLElement
-      clone.style.width = `${width}px`
-      clone.style.height = `${height}px`
-
-      const serialized = new XMLSerializer().serializeToString(clone)
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-          <foreignObject width="100%" height="100%">
-            <div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;background:#ffffff;">
-              ${serialized}
-            </div>
-          </foreignObject>
-        </svg>
-      `
-
-      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
-      const url = URL.createObjectURL(svgBlob)
-
+  const loadImage = (src: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image()
-      img.crossOrigin = 'anonymous'
+      img.onload = () => resolve(img)
+      img.onerror = (err) => reject(err)
+      img.src = src
+    })
 
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve()
-        img.onerror = () => reject(new Error('Image render failed'))
-        img.src = url
-      })
+  const handleDownloadImage = async () => {
+    if (!pdfInvoice) return
+    setDownloadingImage(true)
 
-      const scale = 2
+    try {
+      const inv = pdfInvoice.data
+      const total = Number(inv.amount || 0)
+      const paid = Number(inv.paid_amount || 0)
+      const due = Number(inv.due_amount ?? Math.max(0, total - paid))
+
+      const width = 900
+      const height = 1220
       const canvas = document.createElement('canvas')
-      canvas.width = width * scale
-      canvas.height = height * scale
+      canvas.width = width
+      canvas.height = height
       const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('Canvas context unavailable')
+      if (!ctx) return
 
-      ctx.scale(scale, scale)
+      // White card background
       ctx.fillStyle = '#ffffff'
       ctx.fillRect(0, 0, width, height)
-      ctx.drawImage(img, 0, 0, width, height)
 
-      URL.revokeObjectURL(url)
+      // Load logo & QR
+      const [logoImg, qrImg] = await Promise.all([
+        loadImage('/hello-apply.png').catch(() => null),
+        loadImage(pdfInvoice.qrDataUrl).catch(() => null),
+      ])
 
-      const pngUrl = canvas.toDataURL('image/png')
+      // Watermark (center)
+      ctx.save()
+      ctx.translate(width / 2, height / 2 + 40)
+      ctx.rotate((-12 * Math.PI) / 180)
+      ctx.globalAlpha = 0.06
+      if (logoImg) {
+        ctx.drawImage(logoImg, -150, -190, 300, 300)
+      }
+      ctx.fillStyle = '#18392B'
+      ctx.font = '900 68px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('HELLO APPLY', 0, 175)
+      ctx.restore()
+
+      // Header
+      if (logoImg) {
+        ctx.fillStyle = '#ffffff'
+        ctx.strokeStyle = '#cbd5e1'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(48, 44, 116, 116, 20)
+        ctx.fill()
+        ctx.stroke()
+        ctx.drawImage(logoImg, 58, 54, 96, 96)
+      }
+
+      ctx.fillStyle = '#18392B'
+      ctx.font = '900 44px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('HELLO APPLY', 188, 98)
+
+      ctx.fillStyle = '#64748b'
+      ctx.font = '600 20px sans-serif'
+      ctx.fillText('Official Service Invoice', 188, 134)
+
+      // Status pill + Invoice meta
+      const statusText =
+        inv.status === 'paid'
+          ? 'PAID'
+          : inv.status === 'partial'
+          ? 'PARTIALLY PAID'
+          : 'UNPAID / DUE'
+      ctx.fillStyle = inv.status === 'paid' ? '#dcfce7' : '#fef3c7'
+      ctx.beginPath()
+      ctx.roundRect(width - 210, 46, 162, 42, 999)
+      ctx.fill()
+
+      ctx.fillStyle = inv.status === 'paid' ? '#166534' : '#92400e'
+      ctx.font = '800 18px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(statusText, width - 129, 73)
+
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '700 22px sans-serif'
+      ctx.textAlign = 'right'
+      ctx.fillText(`Invoice #${inv.invoice_number}`, width - 48, 124)
+
+      ctx.fillStyle = '#64748b'
+      ctx.font = '500 18px sans-serif'
+      ctx.fillText(`Issue Date: ${inv.issued_at || ''}`, width - 48, 154)
+
+      // Divider
+      ctx.strokeStyle = '#18392B'
+      ctx.lineWidth = 4
+      ctx.beginPath()
+      ctx.moveTo(48, 192)
+      ctx.lineTo(width - 48, 192)
+      ctx.stroke()
+
+      // Service / Product card
+      ctx.fillStyle = '#f8fafc'
+      ctx.strokeStyle = '#cbd5e1'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.roundRect(48, 224, width - 96, 150, 24)
+      ctx.fill()
+      ctx.stroke()
+
+      ctx.fillStyle = '#18392B'
+      ctx.font = '800 16px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('SERVICE / PRODUCT', 80, 270)
+
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '900 36px sans-serif'
+      ctx.fillText(String(inv.service_title || ''), 80, 330)
+
+      // 3 Money cards
+      const cardGap = 24
+      const cardW = (width - 96 - cardGap * 2) / 3
+      const cardY = 406
+      const cardH = 165
+
+      // Total
+      ctx.fillStyle = '#ffffff'
+      ctx.strokeStyle = '#cbd5e1'
+      ctx.beginPath()
+      ctx.roundRect(48, cardY, cardW, cardH, 24)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = '#64748b'
+      ctx.font = '700 16px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('TOTAL AMOUNT', 48 + cardW / 2, cardY + 52)
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '900 44px sans-serif'
+      ctx.fillText(`৳${total.toLocaleString()}`, 48 + cardW / 2, cardY + 118)
+
+      // Paid
+      const x2 = 48 + cardW + cardGap
+      ctx.fillStyle = '#f0fdf4'
+      ctx.strokeStyle = '#86efac'
+      ctx.beginPath()
+      ctx.roundRect(x2, cardY, cardW, cardH, 24)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = '#15803d'
+      ctx.font = '700 16px sans-serif'
+      ctx.fillText('PAID AMOUNT', x2 + cardW / 2, cardY + 52)
+      ctx.fillStyle = '#166534'
+      ctx.font = '900 44px sans-serif'
+      ctx.fillText(`৳${paid.toLocaleString()}`, x2 + cardW / 2, cardY + 118)
+
+      // Due
+      const x3 = x2 + cardW + cardGap
+      ctx.fillStyle = '#18392B'
+      ctx.strokeStyle = '#18392B'
+      ctx.beginPath()
+      ctx.roundRect(x3, cardY, cardW, cardH, 24)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = '#bbf7d0'
+      ctx.font = '700 16px sans-serif'
+      ctx.fillText('DUE AMOUNT', x3 + cardW / 2, cardY + 52)
+      ctx.fillStyle = '#fde047'
+      ctx.font = '900 44px sans-serif'
+      ctx.fillText(`৳${due.toLocaleString()}`, x3 + cardW / 2, cardY + 118)
+
+      // Client card
+      ctx.fillStyle = '#f8fafc'
+      ctx.strokeStyle = '#e2e8f0'
+      ctx.beginPath()
+      ctx.roundRect(48, 604, width - 96, 126, 24)
+      ctx.fill()
+      ctx.stroke()
+
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '700 15px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('BILLED TO', 80, 648)
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '800 28px sans-serif'
+      ctx.fillText(String(inv.client_name || ''), 80, 694)
+
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '700 15px sans-serif'
+      ctx.textAlign = 'right'
+      ctx.fillText('PHONE NUMBER', width - 80, 648)
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '700 24px sans-serif'
+      ctx.fillText(String(inv.client_phone || ''), width - 80, 694)
+
+      // Footer divider
+      ctx.strokeStyle = '#e2e8f0'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(48, 768)
+      ctx.lineTo(width - 48, 768)
+      ctx.stroke()
+
+      // Verification text + QR
+      ctx.fillStyle = '#18392B'
+      ctx.font = '800 18px sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText('VERIFY INVOICE AUTHENTICITY', 48, 818)
+
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '700 24px sans-serif'
+      ctx.fillText('QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।', 48, 862)
+
+      ctx.fillStyle = '#64748b'
+      ctx.font = '500 18px sans-serif'
+      ctx.fillText('ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে বকেয়া এবং স্ট্যাটাস যাচাই করা যাবে।', 48, 902)
+
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '500 15px sans-serif'
+      ctx.fillText(String(pdfInvoice.verifyUrl || ''), 48, 940)
+
+      if (qrImg) {
+        ctx.fillStyle = '#ffffff'
+        ctx.strokeStyle = '#cbd5e1'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(width - 252, 796, 204, 204, 20)
+        ctx.fill()
+        ctx.stroke()
+        ctx.drawImage(qrImg, width - 240, 808, 180, 180)
+      }
+
+      // Bottom footer
+      ctx.strokeStyle = '#cbd5e1'
+      ctx.setLineDash([8, 8])
+      ctx.beginPath()
+      ctx.moveTo(48, 1085)
+      ctx.lineTo(width - 48, 1085)
+      ctx.stroke()
+      ctx.setLineDash([])
+
+      ctx.fillStyle = '#475569'
+      ctx.font = '600 20px sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText('System-generated invoice; no signature required.', width / 2, 1140)
+
       const link = document.createElement('a')
-      link.href = pngUrl
-      link.download = `${pdfInvoice.data.invoice_number}-invoice.png`
+      link.href = canvas.toDataURL('image/png')
+      link.download = `${inv.invoice_number}-invoice.png`
       link.click()
-    } catch {
-      alert('Browser e direct image export block hole "Download / Print PDF" use korun.')
+    } catch (err) {
+      console.error('Image export error:', err)
     } finally {
       setDownloadingImage(false)
     }
