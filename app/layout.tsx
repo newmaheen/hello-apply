@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 const tiroBangla = Tiro_Bangla({
-  variable: "--font-bangla",
-  subsets: ["bengali", "latin"],
+  variable: "--font-tiro-bangla",
+  subsets: ["bengali"],
   weight: ["400"],
 });
 
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body
-        className="min-h-full flex flex-col font-[family-name:var(--font-bangla),var(--font-geist-sans),sans-serif]"
+        className="min-h-full flex flex-col font-sans"
         suppressHydrationWarning
       >
         {children}
