@@ -163,33 +163,23 @@ export default function AdminInvoicesPage() {
       img.src = src
     })
 
-  const drawWrappedText = (
+  const drawFittingSingleLine = (
     ctx: CanvasRenderingContext2D,
     text: string,
     x: number,
     y: number,
     maxWidth: number,
-    lineHeight: number
+    startSize: number,
+    minSize: number,
+    fontFamily: string
   ) => {
-    const words = String(text || '').split(/\s+/).filter(Boolean)
-    let line = ''
-    let currentY = y
-
-    for (let i = 0; i < words.length; i++) {
-      const testLine = line ? `${line} ${words[i]}` : words[i]
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        ctx.fillText(line, x, currentY)
-        line = words[i]
-        currentY += lineHeight
-      } else {
-        line = testLine
-      }
+    let size = startSize
+    ctx.font = `400 ${size}px ${fontFamily}`
+    while (size > minSize && ctx.measureText(text).width > maxWidth) {
+      size -= 1
+      ctx.font = `400 ${size}px ${fontFamily}`
     }
-    if (line) {
-      ctx.fillText(line, x, currentY)
-      currentY += lineHeight
-    }
-    return currentY
+    ctx.fillText(text, x, y)
   }
 
   const handleDownloadImage = async () => {
@@ -203,10 +193,10 @@ export default function AdminInvoicesPage() {
       const due = Number(inv.due_amount ?? Math.max(0, total - paid))
 
       const banglaFont =
-        'var(--font-bangla), "Hind Siliguri", "Noto Sans Bengali", sans-serif'
+        'var(--font-bangla), "Tiro Bangla", "Noto Sans Bengali", sans-serif'
 
       const width = 900
-      const height = 1240
+      const height = 1220
       const canvas = document.createElement('canvas')
       canvas.width = width
       canvas.height = height
@@ -230,7 +220,7 @@ export default function AdminInvoicesPage() {
         ctx.drawImage(logoImg, -150, -190, 300, 300)
       }
       ctx.fillStyle = '#18392B'
-      ctx.font = `900 68px ${banglaFont}`
+      ctx.font = `400 68px ${banglaFont}`
       ctx.textAlign = 'center'
       ctx.fillText('HELLO APPLY', 0, 175)
       ctx.restore()
@@ -248,12 +238,12 @@ export default function AdminInvoicesPage() {
       }
 
       ctx.fillStyle = '#18392B'
-      ctx.font = `900 44px ${banglaFont}`
+      ctx.font = `400 44px ${banglaFont}`
       ctx.textAlign = 'left'
       ctx.fillText('HELLO APPLY', 188, 98)
 
       ctx.fillStyle = '#64748b'
-      ctx.font = `600 20px ${banglaFont}`
+      ctx.font = `400 20px ${banglaFont}`
       ctx.fillText('Official Service Invoice', 188, 134)
 
       // Status pill + Invoice meta
@@ -269,17 +259,17 @@ export default function AdminInvoicesPage() {
       ctx.fill()
 
       ctx.fillStyle = inv.status === 'paid' ? '#166534' : '#92400e'
-      ctx.font = `800 18px ${banglaFont}`
+      ctx.font = `400 18px ${banglaFont}`
       ctx.textAlign = 'center'
       ctx.fillText(statusText, width - 129, 73)
 
       ctx.fillStyle = '#0f172a'
-      ctx.font = `700 22px ${banglaFont}`
+      ctx.font = `400 22px ${banglaFont}`
       ctx.textAlign = 'right'
       ctx.fillText(`Invoice #${inv.invoice_number}`, width - 48, 124)
 
       ctx.fillStyle = '#64748b'
-      ctx.font = `500 18px ${banglaFont}`
+      ctx.font = `400 18px ${banglaFont}`
       ctx.fillText(`Issue Date: ${inv.issued_at || ''}`, width - 48, 154)
 
       // Divider
@@ -300,13 +290,21 @@ export default function AdminInvoicesPage() {
       ctx.stroke()
 
       ctx.fillStyle = '#18392B'
-      ctx.font = `700 16px ${banglaFont}`
+      ctx.font = `400 16px ${banglaFont}`
       ctx.textAlign = 'left'
       ctx.fillText('SERVICE / PRODUCT', 80, 270)
 
       ctx.fillStyle = '#0f172a'
-      ctx.font = `700 34px ${banglaFont}`
-      drawWrappedText(ctx, String(inv.service_title || ''), 80, 322, width - 160, 42)
+      drawFittingSingleLine(
+        ctx,
+        String(inv.service_title || ''),
+        80,
+        330,
+        width - 160,
+        36,
+        22,
+        banglaFont
+      )
 
       // 3 Money cards
       const cardGap = 24
@@ -322,11 +320,11 @@ export default function AdminInvoicesPage() {
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = '#64748b'
-      ctx.font = `700 16px ${banglaFont}`
+      ctx.font = `400 16px ${banglaFont}`
       ctx.textAlign = 'center'
       ctx.fillText('TOTAL AMOUNT', 48 + cardW / 2, cardY + 52)
       ctx.fillStyle = '#0f172a'
-      ctx.font = `700 44px ${banglaFont}`
+      ctx.font = `400 44px ${banglaFont}`
       ctx.fillText(`৳${total.toLocaleString()}`, 48 + cardW / 2, cardY + 118)
 
       // Paid
@@ -338,10 +336,10 @@ export default function AdminInvoicesPage() {
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = '#15803d'
-      ctx.font = `700 16px ${banglaFont}`
+      ctx.font = `400 16px ${banglaFont}`
       ctx.fillText('PAID AMOUNT', x2 + cardW / 2, cardY + 52)
       ctx.fillStyle = '#166534'
-      ctx.font = `700 44px ${banglaFont}`
+      ctx.font = `400 44px ${banglaFont}`
       ctx.fillText(`৳${paid.toLocaleString()}`, x2 + cardW / 2, cardY + 118)
 
       // Due
@@ -353,10 +351,10 @@ export default function AdminInvoicesPage() {
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = '#bbf7d0'
-      ctx.font = `700 16px ${banglaFont}`
+      ctx.font = `400 16px ${banglaFont}`
       ctx.fillText('DUE AMOUNT', x3 + cardW / 2, cardY + 52)
       ctx.fillStyle = '#fde047'
-      ctx.font = `700 44px ${banglaFont}`
+      ctx.font = `400 44px ${banglaFont}`
       ctx.fillText(`৳${due.toLocaleString()}`, x3 + cardW / 2, cardY + 118)
 
       // Client card
@@ -368,19 +366,19 @@ export default function AdminInvoicesPage() {
       ctx.stroke()
 
       ctx.fillStyle = '#94a3b8'
-      ctx.font = `700 15px ${banglaFont}`
+      ctx.font = `400 15px ${banglaFont}`
       ctx.textAlign = 'left'
       ctx.fillText('BILLED TO', 80, 648)
       ctx.fillStyle = '#0f172a'
-      ctx.font = `700 28px ${banglaFont}`
+      ctx.font = `400 28px ${banglaFont}`
       ctx.fillText(String(inv.client_name || ''), 80, 694)
 
       ctx.fillStyle = '#94a3b8'
-      ctx.font = `700 15px ${banglaFont}`
+      ctx.font = `400 15px ${banglaFont}`
       ctx.textAlign = 'right'
       ctx.fillText('PHONE NUMBER', width - 80, 648)
       ctx.fillStyle = '#0f172a'
-      ctx.font = `700 24px ${banglaFont}`
+      ctx.font = `400 24px ${banglaFont}`
       ctx.fillText(String(inv.client_phone || ''), width - 80, 694)
 
       // Footer divider
@@ -391,7 +389,49 @@ export default function AdminInvoicesPage() {
       ctx.lineTo(width - 48, 768)
       ctx.stroke()
 
-      // QR on right
+      // Verification text + QR (single-line auto-fit so it stays clear of QR)
+      const textMaxW = width - 328
+      ctx.fillStyle = '#18392B'
+      ctx.font = `400 18px ${banglaFont}`
+      ctx.textAlign = 'left'
+      ctx.fillText('VERIFY INVOICE AUTHENTICITY', 48, 818)
+
+      ctx.fillStyle = '#0f172a'
+      drawFittingSingleLine(
+        ctx,
+        'QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।',
+        48,
+        862,
+        textMaxW,
+        24,
+        16,
+        banglaFont
+      )
+
+      ctx.fillStyle = '#64748b'
+      drawFittingSingleLine(
+        ctx,
+        'ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে বকেয়া এবং স্ট্যাটাস যাচাই করা যাবে।',
+        48,
+        902,
+        textMaxW,
+        18,
+        13,
+        banglaFont
+      )
+
+      ctx.fillStyle = '#94a3b8'
+      drawFittingSingleLine(
+        ctx,
+        String(pdfInvoice.verifyUrl || ''),
+        48,
+        940,
+        textMaxW,
+        15,
+        12,
+        banglaFont
+      )
+
       if (qrImg) {
         ctx.fillStyle = '#ffffff'
         ctx.strokeStyle = '#cbd5e1'
@@ -403,52 +443,19 @@ export default function AdminInvoicesPage() {
         ctx.drawImage(qrImg, width - 240, 808, 180, 180)
       }
 
-      // Wrapped verification text on left (safe width before QR)
-      const textMaxW = width - 332
-      ctx.fillStyle = '#18392B'
-      ctx.font = `700 18px ${banglaFont}`
-      ctx.textAlign = 'left'
-      ctx.fillText('VERIFY INVOICE AUTHENTICITY', 48, 818)
-
-      ctx.fillStyle = '#0f172a'
-      ctx.font = `700 25px ${banglaFont}`
-      let nextY = drawWrappedText(
-        ctx,
-        'QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।',
-        48,
-        858,
-        textMaxW,
-        36
-      )
-
-      ctx.fillStyle = '#64748b'
-      ctx.font = `500 18px ${banglaFont}`
-      nextY = drawWrappedText(
-        ctx,
-        'ইনভয়েস নম্বর ও ফোন নম্বর দিয়ে বকেয়া এবং স্ট্যাটাস যাচাই করা যাবে।',
-        48,
-        nextY + 4,
-        textMaxW,
-        28
-      )
-
-      ctx.fillStyle = '#94a3b8'
-      ctx.font = `500 14px ${banglaFont}`
-      drawWrappedText(ctx, String(pdfInvoice.verifyUrl || ''), 48, nextY + 6, textMaxW, 22)
-
       // Bottom footer
       ctx.strokeStyle = '#cbd5e1'
       ctx.setLineDash([8, 8])
       ctx.beginPath()
-      ctx.moveTo(48, 1095)
-      ctx.lineTo(width - 48, 1095)
+      ctx.moveTo(48, 1085)
+      ctx.lineTo(width - 48, 1085)
       ctx.stroke()
       ctx.setLineDash([])
 
       ctx.fillStyle = '#475569'
-      ctx.font = `600 20px ${banglaFont}`
+      ctx.font = `400 20px ${banglaFont}`
       ctx.textAlign = 'center'
-      ctx.fillText('System-generated invoice; no signature required.', width / 2, 1152)
+      ctx.fillText('System-generated invoice; no signature required.', width / 2, 1140)
 
       const link = document.createElement('a')
       link.href = canvas.toDataURL('image/png')
@@ -480,7 +487,7 @@ export default function AdminInvoicesPage() {
   return (
     <div
       className="min-h-screen bg-slate-950 text-slate-100 flex flex-col"
-      style={{ fontFamily: 'var(--font-bangla), "Hind Siliguri", sans-serif' }}
+      style={{ fontFamily: 'var(--font-bangla), "Tiro Bangla", sans-serif' }}
     >
       {/* Print-only CSS */}
       <style jsx global>{`
@@ -982,7 +989,7 @@ export default function AdminInvoicesPage() {
                     <p className="text-xs font-bold uppercase tracking-wider text-[#18392B]">
                       Verify Invoice Authenticity
                     </p>
-                    <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                    <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug whitespace-nowrap">
                       QR কোডটি স্ক্যান করে আপনার ইনভয়েসের সত্যতা যাচাই করুন।
                     </p>
                     <p className="text-xs text-slate-500">
