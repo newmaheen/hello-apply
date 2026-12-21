@@ -37,6 +37,8 @@ export default function AdminInvoicesPage() {
     verifyUrl: string
   } | null>(null)
 
+  const [downloadingImage, setDownloadingImage] = useState(false)
+
   const router = useRouter()
 
   const totalNum = Math.max(0, Number(amount) || 0)
@@ -153,6 +155,69 @@ export default function AdminInvoicesPage() {
     })
   }
 
+  const handleDownloadImage = async () => {
+    const area = document.getElementById('printable-invoice-area')
+    if (!area || !pdfInvoice) return
+
+    setDownloadingImage(true)
+    try {
+      const rect = area.getBoundingClientRect()
+      const width = Math.ceil(rect.width)
+      const height = Math.ceil(rect.height)
+
+      const clone = area.cloneNode(true) as HTMLElement
+      clone.style.width = `${width}px`
+      clone.style.height = `${height}px`
+
+      const serialized = new XMLSerializer().serializeToString(clone)
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+          <foreignObject width="100%" height="100%">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;background:#ffffff;">
+              ${serialized}
+            </div>
+          </foreignObject>
+        </svg>
+      `
+
+      const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
+      const url = URL.createObjectURL(svgBlob)
+
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve()
+        img.onerror = () => reject(new Error('Image render failed'))
+        img.src = url
+      })
+
+      const scale = 2
+      const canvas = document.createElement('canvas')
+      canvas.width = width * scale
+      canvas.height = height * scale
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas context unavailable')
+
+      ctx.scale(scale, scale)
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, width, height)
+      ctx.drawImage(img, 0, 0, width, height)
+
+      URL.revokeObjectURL(url)
+
+      const pngUrl = canvas.toDataURL('image/png')
+      const link = document.createElement('a')
+      link.href = pngUrl
+      link.download = `${pdfInvoice.data.invoice_number}-invoice.png`
+      link.click()
+    } catch {
+      alert('Browser e direct image export block hole "Download / Print PDF" use korun.')
+    } finally {
+      setDownloadingImage(false)
+    }
+  }
+
   const handleDelete = async (id: string) => {
     if (!confirm('আপনি কি এই ইনভয়েসটি ডিলিট করতে চান?')) return
     const { error } = await supabase.from('invoices').delete().eq('id', id)
@@ -204,7 +269,7 @@ export default function AdminInvoicesPage() {
             height: 100% !important;
           }
           #printable-invoice-area .invoice-watermark {
-            opacity: 0.07 !important;
+            opacity: 0.06 !important;
           }
           #printable-invoice-area .print-qr-row {
             flex-direction: column !important;
@@ -514,6 +579,13 @@ export default function AdminInvoicesPage() {
                 Invoice Preview ({pdfInvoice.data.invoice_number})
               </span>
               <div className="flex gap-2 shrink-0">
+                <button
+                  onClick={handleDownloadImage}
+                  disabled={downloadingImage}
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition disabled:opacity-50"
+                >
+                  {downloadingImage ? 'Saving...' : 'Download Image'}
+                </button>
                 <button
                   onClick={() => window.print()}
                   className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition"
